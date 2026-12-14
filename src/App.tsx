@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import type { Address } from 'viem'
-import { FEATURED_LAUNCH } from './lib/ammora'
+import { FEATURED_LAUNCH } from './lib/chain'
 import { connectWallet, hasInjectedWallet } from './lib/wallet'
-import Explorer from './components/Explorer'
-import LaunchStudio from './components/LaunchStudio'
-import Trading from './components/Trading'
-import Fees from './components/Fees'
+// Lazy tabs: each screen (and its slice of the SDK) loads on first open,
+// so the first paint on a phone stays light.
+const Explorer = lazy(() => import('./components/Explorer'))
+const LaunchStudio = lazy(() => import('./components/LaunchStudio'))
+const Trading = lazy(() => import('./components/Trading'))
+const Fees = lazy(() => import('./components/Fees'))
 import { Btn } from './components/ui'
 
 type Tab = 'explore' | 'launch' | 'trade' | 'fees'
@@ -86,10 +88,14 @@ export default function App() {
       <header className="sticky top-0 z-10 border-b border-line bg-ink/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-nowrap items-center justify-between gap-2 px-4 py-3">
           <div className="min-w-0 shrink">
-            <h1 className="text-xl font-black tracking-tight sm:text-2xl">
-              Giwa<span className="text-accent">Pad</span>
+            <h1 className="flex items-center gap-2 text-xl font-black tracking-tight sm:text-2xl">
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent2 text-base text-ink shadow-lg shadow-accent/25">G</span>
+              <span>Giwa<span className="bg-gradient-to-r from-accent to-accent2 bg-clip-text text-transparent">Pad</span></span>
             </h1>
-            <p className="hidden text-xs text-slate-400 sm:block">Ammora SDK · GIWA Sepolia testnet</p>
+            <p className="hidden items-center gap-1.5 text-xs text-slate-400 sm:flex">
+              <span className="live-dot inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Ammora SDK 0.4.2 · GIWA Sepolia testnet
+            </p>
           </div>
           <div className="shrink-0">
             {account ? (
@@ -107,13 +113,15 @@ export default function App() {
             )}
           </div>
         </div>
-        <nav className="mx-auto flex max-w-5xl gap-1 px-4 pb-2">
+        <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-3">
           {tabs.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                tab === t.id ? 'bg-accent text-ink' : 'text-slate-300 hover:bg-white/5'
+              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${
+                tab === t.id
+                  ? 'bg-gradient-to-r from-accent to-accent2 text-ink shadow-lg shadow-accent/20'
+                  : 'border border-line/70 bg-white/5 text-slate-300 hover:bg-white/10'
               }`}
             >
               {t.label}
@@ -129,10 +137,30 @@ export default function App() {
       )}
 
       <main className="mx-auto max-w-5xl px-4 py-6">
-        {tab === 'explore' && <Explorer onTrade={goTrade} />}
-        {tab === 'launch' && <LaunchStudio account={account} onLaunched={goTrade} />}
-        {tab === 'trade' && <Trading account={account} curve={curve} onCurveChange={setCurve} />}
-        {tab === 'fees' && <Fees account={account} />}
+        <section className="rise mb-6 overflow-hidden rounded-3xl border border-line/80 bg-gradient-to-br from-accent/15 via-card/80 to-accent2/15 p-6 shadow-xl shadow-black/40 backdrop-blur sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Launch · Trade · Graduate · Claim</p>
+          <h2 className="mt-2 max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">
+            Ship a token on GIWA, <span className="bg-gradient-to-r from-accent to-accent2 bg-clip-text text-transparent">straight from your wallet.</span>
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
+            A full launchpad on the Ammora SDK: explore live launches, create your own Config and
+            token, trade the bonding curve, graduate to a concentrated pool, and claim creator and
+            LP fees — every step a real transaction on GIWA Sepolia testnet.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+            <span className="rounded-full border border-line bg-ink/60 px-3 py-1.5 text-slate-200">Chain 91342 · testnet only</span>
+            <span className="rounded-full border border-line bg-ink/60 px-3 py-1.5 text-slate-200">SDK @ammora-protocol/sdk 0.4.2</span>
+            <span className="rounded-full border border-line bg-ink/60 px-3 py-1.5 text-slate-200">You sign every tx yourself</span>
+          </div>
+        </section>
+        <Suspense fallback={<div className="rounded-3xl border border-line/80 bg-card/80 p-6 text-sm text-slate-400">Loading…</div>}>
+          <div key={tab} className="rise">
+            {tab === 'explore' && <Explorer onTrade={goTrade} />}
+            {tab === 'launch' && <LaunchStudio account={account} onLaunched={(_token, curveAddr) => goTrade(curveAddr)} />}
+            {tab === 'trade' && <Trading account={account} curve={curve} onCurveChange={setCurve} />}
+            {tab === 'fees' && <Fees account={account} />}
+          </div>
+        </Suspense>
       </main>
 
       {account && walletOpen && (
@@ -182,7 +210,7 @@ export default function App() {
       <footer className="border-t border-line py-5">
         <div className="mx-auto max-w-5xl px-4 text-center text-xs text-slate-500">
           <p>
-            Built with <span className="text-slate-300">@ammora-protocol/sdk 0.3.9</span> on GIWA Sepolia (chain 91342) ·
+            Built with <span className="text-slate-300">@ammora-protocol/sdk 0.4.2</span> on GIWA Sepolia (chain 91342) ·
             Testnet only — no real funds · Template #6 is quarantined and never offered.
           </p>
           <p className="mt-1">
