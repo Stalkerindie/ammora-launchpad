@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { txLink, addressLink } from '../lib/ammora'
+import { txLink, addressLink } from '../lib/chain'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-line bg-card p-5 shadow-lg shadow-black/30 ${className}`}>
+    <div className={`rounded-3xl border border-line/80 bg-card/80 p-5 shadow-xl shadow-black/40 backdrop-blur ${className}`}>
       {children}
     </div>
   )
@@ -23,10 +23,10 @@ export function Btn({
   className?: string
 }) {
   const base =
-    'rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed'
+    'rounded-full px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed'
   const styles =
     variant === 'primary'
-      ? 'bg-accent text-ink hover:brightness-110'
+      ? 'bg-gradient-to-r from-accent to-accent2 text-ink shadow-lg shadow-accent/20 hover:brightness-110'
       : variant === 'danger'
         ? 'bg-red-500/90 text-white hover:bg-red-500'
         : 'border border-line bg-white/5 text-slate-200 hover:bg-white/10'
@@ -48,7 +48,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const inputCls =
-  'w-full rounded-xl border border-line bg-ink px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none focus:border-accent'
+  'w-full rounded-2xl border border-line bg-ink/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25'
 
 export function TxLink({ hash, label }: { hash: string; label?: string }) {
   return (
