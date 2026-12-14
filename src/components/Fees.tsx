@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { erc20Abi, formatUnits, type Address } from 'viem'
-import * as sdk from '@ammora-protocol/sdk'
+import {
+  feeVaultAbi,
+} from '@ammora-protocol/sdk'
 import {
   FEATURED_LAUNCH,
   arlClient,
@@ -45,8 +47,8 @@ export default function Fees({ account }: { account: Address | null }) {
       setBaseSymbol(symbol)
       if (account) {
         const [cw, cb] = await Promise.all([
-          publicClient.readContract({ address: st.feeVault, abi: sdk.feeVaultAbi, functionName: 'claimable', args: [st.quoteToken, account] }) as Promise<bigint>,
-          publicClient.readContract({ address: st.feeVault, abi: sdk.feeVaultAbi, functionName: 'claimable', args: [st.baseToken, account] }) as Promise<bigint>,
+          publicClient.readContract({ address: st.feeVault, abi: feeVaultAbi, functionName: 'claimable', args: [st.quoteToken, account] }) as Promise<bigint>,
+          publicClient.readContract({ address: st.feeVault, abi: feeVaultAbi, functionName: 'claimable', args: [st.baseToken, account] }) as Promise<bigint>,
         ])
         setClaimableWeth(formatUnits(cw, 18))
         setClaimableBase(formatUnits(cb, decimals))
@@ -65,7 +67,7 @@ export default function Fees({ account }: { account: Address | null }) {
     try {
       const wc = getWalletClient()
       const hash = await wc.writeContract({
-        account, chain: giwaSepolia, address: feeVault, abi: sdk.feeVaultAbi,
+        account, chain: giwaSepolia, address: feeVault, abi: feeVaultAbi,
         functionName: 'claimFor', args: [token, account, account],
       })
       setTxs((t) => [...t, hash])
