@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { erc20Abi, formatUnits, parseUnits, type Address } from 'viem'
-import * as sdk from '@ammora-protocol/sdk'
+import {
+  classifyAmmoraV4ExactInputFill,
+} from '@ammora-protocol/sdk'
 import {
   WETH,
   arlClient,
@@ -138,7 +140,7 @@ export default function Trading({
       if (state.status === 1) {
         const c = curveClient(curve)
         const q = await c.quoteExactInputAtBlock(amountRaw, side === 'sell', block)
-        const fill = sdk.classifyAmmoraV4ExactInputFill(q, side === 'sell')
+        const fill = classifyAmmoraV4ExactInputFill(q, side === 'sell')
         setQuote({
           out: formatUnits(q.amountOut, side === 'buy' ? tokenMeta.decimals : 18),
           fee: formatUnits(q.fee, side === 'buy' ? 18 : tokenMeta.decimals),
@@ -184,7 +186,7 @@ export default function Trading({
         const block = await publicClient.getBlockNumber()
         const c = curveClient(curve)
         const q = await c.quoteExactInputAtBlock(amountRaw, side === 'sell', block)
-        const fill = sdk.classifyAmmoraV4ExactInputFill(q, side === 'sell')
+        const fill = classifyAmmoraV4ExactInputFill(q, side === 'sell')
         const plan = await c.planSwapExactInput({
           includedAmountIn: amountRaw,
           baseForQuote: side === 'sell',
