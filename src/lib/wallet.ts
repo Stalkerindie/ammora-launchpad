@@ -2,7 +2,7 @@
 // No WalletConnect project id needed; the user signs every transaction
 // themselves in their own wallet. Nothing here ever touches a seed or key.
 import { createWalletClient, custom, type Address, type WalletClient } from 'viem'
-import { giwaSepolia, CHAIN_ID } from './ammora'
+import { giwaSepolia, CHAIN_ID } from './chain'
 
 declare global {
   interface Window {
