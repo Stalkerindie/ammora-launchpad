@@ -4,11 +4,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#0b1220',
-        card: '#111a2e',
-        line: '#22304d',
-        accent: '#5eead4',
-        accent2: '#a78bfa',
+        ink: '#070b16',
+        card: '#0e1526',
+        line: '#243352',
+        accent: '#2dd4bf',
+        accent2: '#818cf8',
       },
       fontFamily: {
         sans: ['ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
