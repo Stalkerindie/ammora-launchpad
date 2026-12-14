@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { formatUnits, parseUnits, type Address } from 'viem'
-import * as sdk from '@ammora-protocol/sdk'
+import {
+  buildCreateAmmoraV4Launch,
+  getAmmoraV4ConfigAtBlock,
+  parseAmmoraV4ConfigCreatedReceipt,
+  parseAmmoraV4LaunchCreatedReceipt,
+  planCreateAmmoraV4Config,
+} from '@ammora-protocol/sdk'
 import {
   BANNED_TEMPLATE_ID,
   FACTORY,
@@ -82,7 +88,7 @@ export default function LaunchStudio({
     setBusy(true)
     try {
       const block = await publicClient.getBlockNumber()
-      const snap = await withRetry(() => sdk.getAmmoraV4ConfigAtBlock(publicClient, REGISTRY, BigInt(templateId), block))
+      const snap = await withRetry(() => getAmmoraV4ConfigAtBlock(publicClient, REGISTRY, BigInt(templateId), block))
       if (snap.configHash.toLowerCase() !== template.configHash.toLowerCase()) {
         throw new Error('Template changed on-chain since the list loaded. Reload and try again.')
       }
@@ -118,10 +124,10 @@ export default function LaunchStudio({
     setBusy(true)
     setErr('')
     try {
-      const plan = await sdk.planCreateAmmoraV4Config(publicClient, REGISTRY, preview.config, preview.curve, account, account)
+      const plan = await planCreateAmmoraV4Config(publicClient, REGISTRY, preview.config, preview.curve, account, account)
       const { hash, block } = await sendTx(plan.transaction)
       const receipt = await publicClient.getTransactionReceipt({ hash })
-      const created = sdk.parseAmmoraV4ConfigCreatedReceipt(receipt, REGISTRY)
+      const created = parseAmmoraV4ConfigCreatedReceipt(receipt, REGISTRY)
       if (created.configHash !== plan.simulatedConfigHash) throw new Error('Created Config hash does not match the preview — do not continue.')
       setConfigId(created.configId.toString())
       setConfigHash(created.configHash)
@@ -140,7 +146,7 @@ export default function LaunchStudio({
     setBusy(true)
     setErr('')
     try {
-      const built = sdk.buildCreateAmmoraV4Launch(
+      const built = buildCreateAmmoraV4Launch(
         {
           name: name.trim(),
           symbol: symbol.trim().toUpperCase(),
@@ -153,7 +159,7 @@ export default function LaunchStudio({
       )
       const { hash } = await sendTx({ to: FACTORY, data: built.data, value: built.value })
       const receipt = await publicClient.getTransactionReceipt({ hash })
-      const launch = sdk.parseAmmoraV4LaunchCreatedReceipt(receipt, FACTORY)
+      const launch = parseAmmoraV4LaunchCreatedReceipt(receipt, FACTORY)
       setToken(launch.token)
       setCurve(launch.curve)
       setLaunchTx(hash)
